@@ -7,6 +7,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -26,6 +27,8 @@ public class DepartmentsPanel extends JPanel implements DepartmentCreationListen
     private final JButton deleteButton;
     private final JButton assignDoctorButton;
     private final JButton assignPatientButton;
+    private final JButton dischargePatientButton;
+    private final JButton removeDoctorButton;
     private final DefaultTableModel tableModel;
     private final Hospital hospital;
     private final ArrayList<Department> displayedDepartments;
@@ -43,11 +46,15 @@ public DepartmentsPanel(Hospital hospital){
     deleteButton = new JButton("Delete");
     assignDoctorButton = new JButton("Assign Doctor");
     assignPatientButton = new JButton("Assign Patient");
+    removeDoctorButton = new JButton("Remove Doctor");
+    dischargePatientButton = new JButton("Discharge Patient");
     styleButton(addButton);
     styleButton(updateButton);
     styleButton(deleteButton);
     styleButton(assignDoctorButton);
     styleButton(assignPatientButton);
+    styleButton(removeDoctorButton);
+    styleButton(dischargePatientButton);
     initializeComponents();
     searchDepartments("");
     }
@@ -126,6 +133,28 @@ private void initializeComponents(){
     dialog.setVisible(true);
     searchDepartments(searchField.getText());
     });
+    removeDoctorButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    RemoveDoctorDialog dialog = new RemoveDoctorDialog(hospital,department);
+    dialog.setVisible(true);
+    searchDepartments(searchField.getText());
+    });
+    dischargePatientButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    DischargePatientDialog dialog = new DischargePatientDialog(hospital,department);
+    dialog.setVisible(true);
+    searchDepartments(searchField.getText());
+    });
     JPanel mainContentPanel = new JPanel(new BorderLayout(0,20));
     mainContentPanel.setOpaque(false);
     mainContentPanel.add(topPanel,BorderLayout.NORTH);
@@ -137,12 +166,14 @@ private void initializeComponents(){
     departmentsTable.getTableHeader().setReorderingAllowed(false);
     departmentsTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
     mainContentPanel.add(tableScrollPane,BorderLayout.CENTER);
-    JPanel operationPanel = new JPanel(new FlowLayout(FlowLayout.LEFT,15,10));
+    JPanel operationPanel = new JPanel(new GridLayout(2,3,15,10));
     operationPanel.setOpaque(false);
     operationPanel.add(updateButton);
     operationPanel.add(deleteButton);
     operationPanel.add(assignDoctorButton);
     operationPanel.add(assignPatientButton);
+    operationPanel.add(removeDoctorButton);
+    operationPanel.add(dischargePatientButton);
     mainContentPanel.add(operationPanel,BorderLayout.SOUTH);
     add(mainContentPanel,BorderLayout.CENTER);
     }

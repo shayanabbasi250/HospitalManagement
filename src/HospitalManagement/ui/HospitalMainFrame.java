@@ -34,7 +34,7 @@ public class HospitalMainFrame extends JFrame {
     private final Hospital hospital;
 public HospitalMainFrame() {
     setTitle("Hospital Management System");
-    setSize(1100, 680);
+    setSize(1180, 680);
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     setLocationRelativeTo(null);
     setResizable(false);

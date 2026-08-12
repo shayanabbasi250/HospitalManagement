@@ -594,6 +594,22 @@ public boolean dischargePatient(String patientNationalCode){
     Logger.info("Patient discharged successfully");
         return true;
 }
+public boolean removeDoctorFromDepartment(String doctorNationalCode){
+    if(isInvalidText(doctorNationalCode)){
+        Logger.warning("Doctor removal from department failed - national code is invalid");
+        return false;
+    }
+    Department department = findDepartmentByDoctor(doctorNationalCode);
+    if(department == null){
+        Logger.warning("Doctor removal from department failed - doctor is not assigned to a department");
+        return false;
+    }
+    boolean removed = department.removeDoctorByNationalCode(doctorNationalCode);
+    if(!removed)
+        return false;
+    Logger.info("Doctor removed from department successfully");
+    return true;
+}
 public Patient findPatientByNationalCode(String nationalCode){
     if(isInvalidText(nationalCode)){
         return null;
