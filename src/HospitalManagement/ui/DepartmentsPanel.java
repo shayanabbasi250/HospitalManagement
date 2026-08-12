@@ -103,7 +103,29 @@ private void initializeComponents(){
         if(removed){
         searchDepartments(searchField.getText());
     }}
-});
+    });
+    assignDoctorButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    AssignDoctorDialog dialog = new AssignDoctorDialog(hospital,department);
+    dialog.setVisible(true);
+    searchDepartments(searchField.getText());
+    });
+    assignPatientButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    AssignPatientDialog dialog = new AssignPatientDialog(hospital,department);
+    dialog.setVisible(true);
+    searchDepartments(searchField.getText());
+    });
     JPanel mainContentPanel = new JPanel(new BorderLayout(0,20));
     mainContentPanel.setOpaque(false);
     mainContentPanel.add(topPanel,BorderLayout.NORTH);
