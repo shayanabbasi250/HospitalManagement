@@ -29,6 +29,8 @@ public class DepartmentsPanel extends JPanel implements DepartmentCreationListen
     private final JButton assignPatientButton;
     private final JButton dischargePatientButton;
     private final JButton removeDoctorButton;
+    private final JButton viewDoctorsButton;
+    private final JButton viewPatientsButton;
     private final DefaultTableModel tableModel;
     private final Hospital hospital;
     private final ArrayList<Department> displayedDepartments;
@@ -48,6 +50,8 @@ public DepartmentsPanel(Hospital hospital){
     assignPatientButton = new JButton("Assign Patient");
     removeDoctorButton = new JButton("Remove Doctor");
     dischargePatientButton = new JButton("Discharge Patient");
+    viewDoctorsButton = new JButton("View Doctors");
+    viewPatientsButton = new JButton("View Patients");
     styleButton(addButton);
     styleButton(updateButton);
     styleButton(deleteButton);
@@ -55,6 +59,8 @@ public DepartmentsPanel(Hospital hospital){
     styleButton(assignPatientButton);
     styleButton(removeDoctorButton);
     styleButton(dischargePatientButton);
+    styleButton(viewDoctorsButton);
+    styleButton(viewPatientsButton);
     initializeComponents();
     searchDepartments("");
     }
@@ -155,6 +161,26 @@ private void initializeComponents(){
     dialog.setVisible(true);
     searchDepartments(searchField.getText());
     });
+    viewDoctorsButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    ViewDepartmentDoctorsDialog dialog = new ViewDepartmentDoctorsDialog(department);
+    dialog.setVisible(true);
+    });
+    viewPatientsButton.addActionListener(e -> {
+    int selectedRow = departmentsTable.getSelectedRow();
+    if(selectedRow == -1){
+        javax.swing.JOptionPane.showMessageDialog(this,"Please select a department first.");
+        return;
+    }
+    Department department = displayedDepartments.get(selectedRow);
+    ViewDepartmentPatientsDialog dialog = new ViewDepartmentPatientsDialog(department);
+    dialog.setVisible(true);
+    });
     JPanel mainContentPanel = new JPanel(new BorderLayout(0,20));
     mainContentPanel.setOpaque(false);
     mainContentPanel.add(topPanel,BorderLayout.NORTH);
@@ -166,7 +192,7 @@ private void initializeComponents(){
     departmentsTable.getTableHeader().setReorderingAllowed(false);
     departmentsTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
     mainContentPanel.add(tableScrollPane,BorderLayout.CENTER);
-    JPanel operationPanel = new JPanel(new GridLayout(2,3,15,10));
+    JPanel operationPanel = new JPanel(new GridLayout(2,4,15,10));
     operationPanel.setOpaque(false);
     operationPanel.add(updateButton);
     operationPanel.add(deleteButton);
@@ -174,6 +200,8 @@ private void initializeComponents(){
     operationPanel.add(assignPatientButton);
     operationPanel.add(removeDoctorButton);
     operationPanel.add(dischargePatientButton);
+    operationPanel.add(viewDoctorsButton);
+    operationPanel.add(viewPatientsButton);
     mainContentPanel.add(operationPanel,BorderLayout.SOUTH);
     add(mainContentPanel,BorderLayout.CENTER);
     }
