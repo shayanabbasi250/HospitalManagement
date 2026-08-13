@@ -32,6 +32,7 @@ public class HospitalMainFrame extends JFrame {
     private final CardLayout contentCardLayout;
     private final JPanel contentPanel;
     private final Hospital hospital;
+    private final PatientsPanel patientsPanel;
 public HospitalMainFrame() {
     setTitle("Hospital Management System");
     setSize(1180, 680);
@@ -49,6 +50,7 @@ public HospitalMainFrame() {
     revenueButton = createMenuButton("Daily Revenue");
     exitButton = createMenuButton("Exit");
     hospital = new Hospital(10000000,100,50000);
+    patientsPanel = new PatientsPanel(hospital);
     initializeComponents();
     initializeButtonActions();
     }
@@ -64,6 +66,7 @@ private void initializeButtonActions() {
     dashboardButton.addActionListener(e -> {
         contentCardLayout.show(contentPanel,"DASHBOARD");});
     patientsButton.addActionListener(e -> {
+        patientsPanel.refreshData();
         contentCardLayout.show(contentPanel,"PATIENTS");});
     doctorsButton.addActionListener(e -> {
         contentCardLayout.show(contentPanel,"DOCTORS");});
@@ -144,9 +147,9 @@ private void addButtonToMenu(JPanel menuPanel,JButton button){
 private void initializeContentPanel() {
     contentPanel.setBackground(BACKGROUND_COLOR);
     contentPanel.add(createDashboardPanel(),"DASHBOARD");
-    contentPanel.add(new PatientsPanel(hospital),"PATIENTS");
+    contentPanel.add(patientsPanel,"PATIENTS");
     contentPanel.add(new DoctorsPanel(hospital),"DOCTORS");
-    contentPanel.add(createPlaceholderPanel("Appointments"),"APPOINTMENTS");
+    contentPanel.add(new AppointmentsPanel(hospital),"APPOINTMENTS");
     contentPanel.add(new DepartmentsPanel(hospital),"DEPARTMENTS");
     contentPanel.add(createPlaceholderPanel("Daily Revenue"),"REVENUE");
     }

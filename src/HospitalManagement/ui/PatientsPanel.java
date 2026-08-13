@@ -14,6 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JOptionPane;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
@@ -24,6 +25,7 @@ public class PatientsPanel extends JPanel implements PatientCreationListener{
     private final JButton addButton;
     private final JButton updateButton;
     private final JButton deleteButton;
+    private final JButton chargeBalanceButton;
     private final DefaultTableModel tableModel;
     private final Hospital hospital;
     private final ArrayList<Patient> displayedPatients;
@@ -40,9 +42,11 @@ public class PatientsPanel extends JPanel implements PatientCreationListener{
         addButton = new JButton("Add Patient");
         updateButton = new JButton("Update");
         deleteButton = new JButton("Delete");
+        chargeBalanceButton = new JButton("Charge Balance");
         styleButton(addButton);
         styleButton(updateButton);
         styleButton(deleteButton);
+        styleButton(chargeBalanceButton);
         initializeComponents();
         searchPatients(""); // so when we open panel it shows all the patients.
     }
@@ -98,6 +102,29 @@ private void initializeComponents(){
         if(removed){
         searchPatients(searchField.getText());}}
     });
+    chargeBalanceButton.addActionListener(e -> {
+        int selectedRow = patientsTable.getSelectedRow();
+        if(selectedRow == -1){
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select a patient first.");
+            return;
+        }
+        Patient patient = displayedPatients.get(selectedRow);
+        String input = JOptionPane.showInputDialog(this, "Please enter the amount you want to charge:");
+        if(input == null){
+            return;}
+        try{
+            double amount = Double.parseDouble(input);
+            boolean charged = hospital.chargePatientBalance(patient.getNationalCode(), amount);
+            if(charged){
+                JOptionPane.showMessageDialog(this, "Patient balance charged successfully.");
+                searchPatients(searchField.getText());
+            } else {
+                JOptionPane.showMessageDialog(this, "Balance could not be charged.");
+            }
+        } catch(NumberFormatException ex){
+            JOptionPane.showMessageDialog(this, "Please enter a valid number.");
+        }
+    });
     JPanel mainContentPanel = new JPanel(new BorderLayout(0,20));
     mainContentPanel.setOpaque(false);
     mainContentPanel.add(topPanel,BorderLayout.NORTH);
@@ -113,6 +140,7 @@ private void initializeComponents(){
     operationPanel.setOpaque(false);
     operationPanel.add(updateButton);
     operationPanel.add(deleteButton);
+    operationPanel.add(chargeBalanceButton);
     mainContentPanel.add(operationPanel,BorderLayout.SOUTH);
     add(mainContentPanel,BorderLayout.CENTER);
 }
@@ -153,5 +181,8 @@ private void searchPatients(String keyword){
         }
     }
     refreshTable();
+}
+public void refreshData(){
+    searchPatients(searchField.getText());
 }
 }
