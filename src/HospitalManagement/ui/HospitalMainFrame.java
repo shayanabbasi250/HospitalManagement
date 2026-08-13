@@ -8,6 +8,7 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -34,6 +35,8 @@ public class HospitalMainFrame extends JFrame {
     private final Hospital hospital;
     private final PatientsPanel patientsPanel;
     private final RevenuePanel revenuePanel;
+    private final JLabel patientCountLabel;
+    private final JLabel doctorCountLabel;
 public HospitalMainFrame() {
     setTitle("Hospital Management System");
     setSize(1180, 680);
@@ -50,11 +53,14 @@ public HospitalMainFrame() {
     departmentsButton = createMenuButton("Departments");
     revenueButton = createMenuButton("Daily Revenue");
     exitButton = createMenuButton("Exit");
+    patientCountLabel = new JLabel();
+    doctorCountLabel = new JLabel();
     hospital = new Hospital(10000000,100,50000);
     patientsPanel = new PatientsPanel(hospital);
     revenuePanel = new RevenuePanel(hospital);
     initializeComponents();
     initializeButtonActions();
+    refreshDashboard();
     }
 private void initializeComponents() {
     JPanel headerPanel = createHeaderPanel();
@@ -66,6 +72,7 @@ private void initializeComponents() {
     }
 private void initializeButtonActions() {
     dashboardButton.addActionListener(e -> {
+        refreshDashboard();
         contentCardLayout.show(contentPanel,"DASHBOARD");});
     patientsButton.addActionListener(e -> {
         patientsPanel.refreshData();
@@ -180,8 +187,32 @@ private JPanel createDashboardPanel(){
     welcomeTextPanel.add(Box.createVerticalStrut(12));
     welcomeTextPanel.add(descriptionLabel);
     welcomePanel.add(welcomeTextPanel,BorderLayout.NORTH);
+    JPanel statsPanel = new JPanel(new GridLayout(1,2,20,0));
+    statsPanel.setOpaque(false);
+    patientCountLabel.setFont(new Font("SansSerif",Font.BOLD,18));
+    doctorCountLabel.setFont(new Font("SansSerif",Font.BOLD,18));
+    patientCountLabel.setForeground(TEXT_COLOR);
+    doctorCountLabel.setForeground(TEXT_COLOR);
+    patientCountLabel.setHorizontalAlignment(SwingConstants.CENTER);
+    doctorCountLabel.setHorizontalAlignment(SwingConstants.CENTER);
+    JPanel patientCard = new JPanel(new BorderLayout());
+    patientCard.setBackground(Color.WHITE);
+    patientCard.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(220,225,235),1,true),BorderFactory.createEmptyBorder(25,25,25,25))
+    );
+    patientCard.add(patientCountLabel,BorderLayout.CENTER);
+    JPanel doctorCard = new JPanel(new BorderLayout());
+    doctorCard.setBackground(Color.WHITE);
+    doctorCard.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(220,225,235),1,true),BorderFactory.createEmptyBorder(25,25,25,25))
+    );
+    doctorCard.add(doctorCountLabel,BorderLayout.CENTER);
+    statsPanel.add(patientCard);
+    statsPanel.add(doctorCard);
+    JPanel dashboardContent = new JPanel(new BorderLayout(0,20));
+    dashboardContent.setOpaque(false);
+    dashboardContent.add(welcomePanel,BorderLayout.NORTH);
+    dashboardContent.add(statsPanel,BorderLayout.CENTER);
     dashboardPanel.add(dashboardTitle,BorderLayout.NORTH);
-    dashboardPanel.add(welcomePanel,BorderLayout.CENTER);
+    dashboardPanel.add(dashboardContent,BorderLayout.CENTER);    
     return dashboardPanel;
     }
 private JPanel createPlaceholderPanel(String pageTitle){
@@ -195,5 +226,14 @@ private JPanel createPlaceholderPanel(String pageTitle){
     pagePanel.add(pageLabel,BorderLayout.CENTER);
     return pagePanel;
     }
+private void refreshDashboard(){
+    patientCountLabel.setText(
+            "Patients: " + hospital.getPatients().size()
+    );
+
+    doctorCountLabel.setText(
+            "Doctors: " + hospital.getDoctors().size()
+    );
+}
 }
 
