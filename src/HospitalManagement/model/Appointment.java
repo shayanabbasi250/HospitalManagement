@@ -63,6 +63,14 @@ void setBookingCost(double bookingCost){
         throw new IllegalArgumentException("Booking cost cannot be negative");
     this.bookingCost = bookingCost;
 }
+@Override
+public String toString(){
+    return patient.getFirstName() + " " + patient.getLastName()
+            + " - "
+            + doctor.getFirstName() + " " + doctor.getLastName()
+            + " - "
+            + date + " " + time;
+}
 public String showInfo(){
     return "Appointment Information\n" + "Patient: " + patient.getFirstName() + " " + patient.getLastName() + "\nDoctor: " + doctor.getFirstName() + " " + doctor.getLastName() + "\nDate: " + date + "\nTime: " + time + "\nCompleted: " + completed + "\nCancelled: " + cancelled + "\nBookingCost: " + bookingCost;
 }
