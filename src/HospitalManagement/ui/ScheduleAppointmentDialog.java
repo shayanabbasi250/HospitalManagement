@@ -61,22 +61,27 @@ public ScheduleAppointmentDialog(Hospital hospital){
     buttonPanel.add(cancelButton);
     add(buttonPanel,BorderLayout.SOUTH);
     scheduleButton.addActionListener(e -> {
-        Patient patient = (Patient)patientComboBox.getSelectedItem();
-        Doctor doctor = (Doctor)doctorComboBox.getSelectedItem();
-        if(patient == null || doctor == null){
-            JOptionPane.showMessageDialog(this,"Patient or doctor is not available.");
-            return;
-        }
-        LocalDate date = LocalDate.parse(dateField.getText());
-        LocalTime time = LocalTime.parse(timeField.getText());
+    Patient patient = (Patient)patientComboBox.getSelectedItem();
+    Doctor doctor = (Doctor)doctorComboBox.getSelectedItem();
+    if(patient == null || doctor == null){
+        JOptionPane.showMessageDialog(this,"Patient or doctor is not available.","Missing Data",JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+    try{
+        LocalDate date = LocalDate.parse(dateField.getText().trim());
+        LocalTime time = LocalTime.parse(timeField.getText().trim());
         boolean scheduled = hospital.scheduleAppointment(doctor.getNationalCode(),patient.getNationalCode(),date,time);
         if(scheduled){
             JOptionPane.showMessageDialog(this,"Appointment scheduled successfully.");
             dispose();
-        } 
-        else{
-            JOptionPane.showMessageDialog(this,"Appointment could not be scheduled.");
         }
+        else{
+            JOptionPane.showMessageDialog(this,"Appointment could not be scheduled. Check the date, time, doctor's shift and patient balance.","Scheduling Failed",JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    catch(java.time.format.DateTimeParseException ex){
+        JOptionPane.showMessageDialog(this,"Please enter date as yyyy-MM-dd and time as HH:mm.","Invalid Date or Time",JOptionPane.ERROR_MESSAGE);
+    }
     });
     cancelButton.addActionListener(e -> {
         dispose();

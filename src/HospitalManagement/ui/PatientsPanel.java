@@ -103,27 +103,34 @@ private void initializeComponents(){
         searchPatients(searchField.getText());}}
     });
     chargeBalanceButton.addActionListener(e -> {
-        int selectedRow = patientsTable.getSelectedRow();
-        if(selectedRow == -1){
-            javax.swing.JOptionPane.showMessageDialog(this, "Please select a patient first.");
+    int selectedRow = patientsTable.getSelectedRow();
+    if(selectedRow == -1){
+        JOptionPane.showMessageDialog(this,"Please select a patient first.");
+        return;
+    }
+    Patient patient = displayedPatients.get(selectedRow);
+    String input = JOptionPane.showInputDialog(this,"Please enter the amount you want to charge:");
+    if(input == null){
+        return;
+    }
+    try{
+        double amount = Double.parseDouble(input.trim());
+        if(amount <= 0){
+            JOptionPane.showMessageDialog(this,"Charge amount must be positive.","Invalid Amount",JOptionPane.ERROR_MESSAGE);
             return;
         }
-        Patient patient = displayedPatients.get(selectedRow);
-        String input = JOptionPane.showInputDialog(this, "Please enter the amount you want to charge:");
-        if(input == null){
-            return;}
-        try{
-            double amount = Double.parseDouble(input);
-            boolean charged = hospital.chargePatientBalance(patient.getNationalCode(), amount);
-            if(charged){
-                JOptionPane.showMessageDialog(this, "Patient balance charged successfully.");
-                searchPatients(searchField.getText());
-            } else {
-                JOptionPane.showMessageDialog(this, "Balance could not be charged.");
-            }
-        } catch(NumberFormatException ex){
-            JOptionPane.showMessageDialog(this, "Please enter a valid number.");
+        boolean charged = hospital.chargePatientBalance(patient.getNationalCode(),amount);
+        if(charged){
+            JOptionPane.showMessageDialog(this,"Patient balance charged successfully.");
+            searchPatients(searchField.getText());
         }
+        else{
+            JOptionPane.showMessageDialog(this,"Patient balance could not be charged.","Charge Failed",JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    catch(NumberFormatException ex){
+        JOptionPane.showMessageDialog(this,"Please enter a valid numeric amount.","Invalid Amount",JOptionPane.ERROR_MESSAGE);
+    }
     });
     JPanel mainContentPanel = new JPanel(new BorderLayout(0,20));
     mainContentPanel.setOpaque(false);

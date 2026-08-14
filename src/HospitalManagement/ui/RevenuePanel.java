@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -136,17 +137,17 @@ private void initializeComponents(){
     payBillButton.addActionListener(e -> {
     int selectedRow = billsTable.getSelectedRow();
     if(selectedRow == -1){
-        javax.swing.JOptionPane.showMessageDialog(this,"Please select a bill first.");
+        JOptionPane.showMessageDialog(this,"Please select a bill first.");
         return;
     }
     Bill bill = displayedBills.get(selectedRow);
     boolean paid = hospital.payBill(bill.getAppointment());
     if(paid){
-        javax.swing.JOptionPane.showMessageDialog(this,"Bill paid successfully.");
+        JOptionPane.showMessageDialog(this,"Bill paid successfully.");
         searchBills(searchField.getText());
     }
     else{
-        javax.swing.JOptionPane.showMessageDialog(this,"Bill could not be paid.");
+        JOptionPane.showMessageDialog(this,"Bill could not be paid.Check patient balance or bill status.","Payment Failed",JOptionPane.ERROR_MESSAGE);
     }
 });
 }

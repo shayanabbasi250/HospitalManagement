@@ -61,27 +61,31 @@ public EmergencyAppointmentDialog(Hospital hospital){
     buttonPanel.add(cancelButton);
     add(buttonPanel,BorderLayout.SOUTH);
     emergencyButton.addActionListener(e -> {
-        Patient patient = (Patient)patientComboBox.getSelectedItem();
-        Doctor doctor = (Doctor)doctorComboBox.getSelectedItem();
-        if(patient == null || doctor == null){
-            JOptionPane.showMessageDialog(this,"Patient or doctor is not available.");
-            return;
-        }
-        try{
-            LocalDate date = LocalDate.parse(dateField.getText());
-            LocalTime time = LocalTime.parse(timeField.getText());
-            boolean scheduled = hospital.emergencyAppointment(doctor.getNationalCode(),patient.getNationalCode(),date,time);
+    Patient patient = (Patient)patientComboBox.getSelectedItem();
+    Doctor doctor = (Doctor)doctorComboBox.getSelectedItem();
+    if(patient == null || doctor == null){
+        JOptionPane.showMessageDialog(this,"Patient or doctor is not available.","Missing Data",JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+    try{
+        LocalDate date = LocalDate.parse(dateField.getText().trim());
+        LocalTime time = LocalTime.parse(timeField.getText().trim());
+        boolean scheduled = hospital.emergencyAppointment(doctor.getNationalCode(),patient.getNationalCode(),date,time);
         if(scheduled){
-                JOptionPane.showMessageDialog(this,"Emergency appointment scheduled successfully.");
-                dispose();
-            }
-            else{
-                JOptionPane.showMessageDialog(this,"Emergency appointment could not be scheduled.");
-            }
+            JOptionPane.showMessageDialog(this,"Emergency appointment scheduled successfully.");
+            dispose();
         }
-        catch(Exception ex){
-            JOptionPane.showMessageDialog(this,"Please enter a valid date and time.");
+        else{
+            JOptionPane.showMessageDialog(this,
+                    "Emergency appointment could not be scheduled. Check emergency status, balance, date, time and doctor's shift.",
+                    "Scheduling Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
+    }
+    catch(java.time.format.DateTimeParseException ex){
+        JOptionPane.showMessageDialog(this,"Please enter date as yyyy-MM-dd and time as HH:mm.","Invalid Date or Time",JOptionPane.ERROR_MESSAGE);
+    }
     });
     cancelButton.addActionListener(e -> {
         dispose();

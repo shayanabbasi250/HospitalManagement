@@ -46,7 +46,7 @@ public CreateBillDialog(Hospital hospital){
     createButton.addActionListener(e -> {
         Appointment appointment = (Appointment)appointmentComboBox.getSelectedItem();
         if(appointment == null){
-            JOptionPane.showMessageDialog(this,"No completed appointment is available.");
+        JOptionPane.showMessageDialog(this,"No completed appointment is available.","No Appointment",JOptionPane.ERROR_MESSAGE);
             return;
         }
         boolean created = hospital.createBill(appointment);
@@ -54,10 +54,9 @@ public CreateBillDialog(Hospital hospital){
             JOptionPane.showMessageDialog(this,"Bill created successfully.");
             dispose();
         }
-        else{
-            JOptionPane.showMessageDialog(this,"Bill could not be created.");
-        }
-    });
+    else{
+        JOptionPane.showMessageDialog(this,"Bill could not be created.","Bill Creation Failed",JOptionPane.ERROR_MESSAGE);
+        }});
     cancelButton.addActionListener(e -> {
         dispose();
     });

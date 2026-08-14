@@ -35,6 +35,9 @@ public class HospitalMainFrame extends JFrame {
     private final Hospital hospital;
     private final PatientsPanel patientsPanel;
     private final RevenuePanel revenuePanel;
+    private final DoctorsPanel doctorsPanel;
+    private final AppointmentsPanel appointmentsPanel;
+    private final DepartmentsPanel departmentsPanel;
     private final JLabel patientCountLabel;
     private final JLabel doctorCountLabel;
 public HospitalMainFrame(Hospital hospital) {
@@ -58,6 +61,9 @@ public HospitalMainFrame(Hospital hospital) {
     doctorCountLabel = new JLabel();
     patientsPanel = new PatientsPanel(this.hospital);
     revenuePanel = new RevenuePanel(this.hospital);
+    doctorsPanel = new DoctorsPanel(this.hospital);
+    appointmentsPanel = new AppointmentsPanel(this.hospital);
+    departmentsPanel = new DepartmentsPanel(this.hospital);
     initializeComponents();
     initializeButtonActions();
     refreshDashboard();
@@ -158,9 +164,9 @@ private void initializeContentPanel() {
     contentPanel.setBackground(BACKGROUND_COLOR);
     contentPanel.add(createDashboardPanel(),"DASHBOARD");
     contentPanel.add(patientsPanel,"PATIENTS");
-    contentPanel.add(new DoctorsPanel(this.hospital),"DOCTORS");
-    contentPanel.add(new AppointmentsPanel(this.hospital),"APPOINTMENTS");
-    contentPanel.add(new DepartmentsPanel(this.hospital),"DEPARTMENTS");
+    contentPanel.add(doctorsPanel,"DOCTORS");
+    contentPanel.add(appointmentsPanel,"APPOINTMENTS");
+    contentPanel.add(departmentsPanel,"DEPARTMENTS");
     contentPanel.add(revenuePanel,"REVENUE");
     }
 private JPanel createDashboardPanel(){
@@ -214,17 +220,6 @@ private JPanel createDashboardPanel(){
     dashboardPanel.add(dashboardTitle,BorderLayout.NORTH);
     dashboardPanel.add(dashboardContent,BorderLayout.CENTER);    
     return dashboardPanel;
-    }
-private JPanel createPlaceholderPanel(String pageTitle){
-    JPanel pagePanel = new JPanel(new BorderLayout());
-    pagePanel.setBackground(BACKGROUND_COLOR);
-    pagePanel.setBorder(BorderFactory.createEmptyBorder(30,35,30,35));
-    JLabel pageLabel = new JLabel(pageTitle + " section will be created here.");
-    pageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-    pageLabel.setFont(new Font("SansSerif",Font.BOLD,22));
-    pageLabel.setForeground(TEXT_COLOR);
-    pagePanel.add(pageLabel,BorderLayout.CENTER);
-    return pagePanel;
     }
 private void refreshDashboard(){
     patientCountLabel.setText(
