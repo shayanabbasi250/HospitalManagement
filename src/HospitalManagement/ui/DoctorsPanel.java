@@ -132,6 +132,7 @@ private void styleButton(JButton button){
 
     @Override
     public void doctorUpdated(Doctor doctor) {
+        hospital.saveDoctorChanges(doctor);
         searchDoctors(searchField.getText());
     }
 private void refreshTable(){

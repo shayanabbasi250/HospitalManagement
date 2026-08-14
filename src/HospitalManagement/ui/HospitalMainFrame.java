@@ -37,7 +37,8 @@ public class HospitalMainFrame extends JFrame {
     private final RevenuePanel revenuePanel;
     private final JLabel patientCountLabel;
     private final JLabel doctorCountLabel;
-public HospitalMainFrame() {
+public HospitalMainFrame(Hospital hospital) {
+    this.hospital = hospital;
     setTitle("Hospital Management System");
     setSize(1180, 680);
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -51,13 +52,12 @@ public HospitalMainFrame() {
     doctorsButton = createMenuButton("Doctors");
     appointmentsButton = createMenuButton("Appointments");
     departmentsButton = createMenuButton("Departments");
-    revenueButton = createMenuButton("Daily Revenue");
+    revenueButton = createMenuButton("Revenue");
     exitButton = createMenuButton("Exit");
     patientCountLabel = new JLabel();
     doctorCountLabel = new JLabel();
-    hospital = new Hospital(10000000,100,50000);
-    patientsPanel = new PatientsPanel(hospital);
-    revenuePanel = new RevenuePanel(hospital);
+    patientsPanel = new PatientsPanel(this.hospital);
+    revenuePanel = new RevenuePanel(this.hospital);
     initializeComponents();
     initializeButtonActions();
     refreshDashboard();
@@ -158,9 +158,9 @@ private void initializeContentPanel() {
     contentPanel.setBackground(BACKGROUND_COLOR);
     contentPanel.add(createDashboardPanel(),"DASHBOARD");
     contentPanel.add(patientsPanel,"PATIENTS");
-    contentPanel.add(new DoctorsPanel(hospital),"DOCTORS");
-    contentPanel.add(new AppointmentsPanel(hospital),"APPOINTMENTS");
-    contentPanel.add(new DepartmentsPanel(hospital),"DEPARTMENTS");
+    contentPanel.add(new DoctorsPanel(this.hospital),"DOCTORS");
+    contentPanel.add(new AppointmentsPanel(this.hospital),"APPOINTMENTS");
+    contentPanel.add(new DepartmentsPanel(this.hospital),"DEPARTMENTS");
     contentPanel.add(revenuePanel,"REVENUE");
     }
 private JPanel createDashboardPanel(){
@@ -228,11 +228,11 @@ private JPanel createPlaceholderPanel(String pageTitle){
     }
 private void refreshDashboard(){
     patientCountLabel.setText(
-            "Patients: " + hospital.getPatients().size()
+            "Patients in hospital: " + hospital.getPatients().size()
     );
 
     doctorCountLabel.setText(
-            "Doctors: " + hospital.getDoctors().size()
+            "Doctors in hospital: " + hospital.getDoctors().size()
     );
 }
 }

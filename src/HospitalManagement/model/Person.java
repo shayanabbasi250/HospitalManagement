@@ -11,8 +11,8 @@ public Person(String firstName, String lastName, String nationalCode, int age, S
       throw new IllegalArgumentException("First Name is null or empty");
     if(lastName == null || lastName.trim().isEmpty())
       throw new IllegalArgumentException("Last Name is null or empty");
-    if(nationalCode == null || nationalCode.trim().isEmpty())
-      throw new IllegalArgumentException("National code is null or empty");
+    if(nationalCode == null || !nationalCode.trim().matches("\\d{10}"))
+      throw new IllegalArgumentException("National code must contain exactly 10 digits");
     if(age <= 0 || age > 120)
       throw new IllegalArgumentException("Age must be between 1 and 120");
     if(phoneNumber == null)

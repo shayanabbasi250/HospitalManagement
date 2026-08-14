@@ -158,6 +158,7 @@ public void patientCreated(Patient patient){
     }}
 @Override
 public void patientUpdated(Patient patient){
+    hospital.savePatientChanges(patient);
     searchPatients(searchField.getText());
     }
 private void refreshTable(){

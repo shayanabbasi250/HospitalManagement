@@ -4,6 +4,12 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import HospitalManagement.util.Logger;
+import HospitalManagement.database.PatientDAO;
+import HospitalManagement.database.DoctorDAO;
+import HospitalManagement.database.DepartmentDAO;
+import HospitalManagement.database.AppointmentDAO;
+import HospitalManagement.database.BillDAO;
+import HospitalManagement.database.HospitalStateDAO;
 public class Hospital {
   private ArrayList<Doctor> doctors;
   private ArrayList<Patient> patients;
@@ -30,33 +36,57 @@ public Hospital(double budget, int capacity, double emergencyCost){
     this.capacity = capacity;
     this.emergencyCost = emergencyCost;
 }
-public boolean chargePatientBalance(String patientNationalCode, double amount){
+public boolean chargePatientBalance(String patientNationalCode,double amount){
     if(patientNationalCode == null || patientNationalCode.trim().isEmpty()){
         Logger.warning("Patient national code is null or empty");
-        return false;}
+        return false;
+    }
     if(amount <= 0){
         Logger.warning("Patient charging amount must be positive");
-        return false;}
+        return false;
+    }
     Patient patient = findPatientByNationalCode(patientNationalCode.trim());
     if(patient == null){
         Logger.warning("Patient not found");
-        return false;}
-    patient.setBalance(patient.getBalance()+amount);
-    Logger.info("Patient balance charged successfully" + "\nNational code: " + patientNationalCode + "\nAmount: " + amount);
-    return true;
+        return false;
     }
+    double oldBalance = patient.getBalance();
+    patient.setBalance(oldBalance + amount);
+    if(!PatientDAO.updatePatient(patient)){
+        patient.setBalance(oldBalance);
+        Logger.warning("Patient charging failed - database update failed");
+        return false;
+    }
+    Logger.info("Patient balance charged successfully"
+            + "\nNational code: " + patientNationalCode
+            + "\nAmount: " + amount);
+    return true;
+}
 private boolean isInvalidText(String value){
     return value == null || value.trim().isEmpty();
 }
 public int getCapacity(){
     return capacity;
 }
-private void createAppointmentAfterValidation(Doctor doctor, Patient patient, LocalDate date, LocalTime time, double bookingCost){
-   patient.setBalance(patient.getBalance()-bookingCost);
-   addBudget(bookingCost);
-   Appointment appointment = new Appointment(patient,doctor,date,time);
-   addAppointment(appointment);
-   appointment.setBookingCost(bookingCost);
+private boolean createAppointmentAfterValidation(Doctor doctor,Patient patient,LocalDate date,LocalTime time,double bookingCost){
+    double oldBalance = patient.getBalance();
+    patient.setBalance(oldBalance - bookingCost);
+    if(!PatientDAO.updatePatient(patient)){
+        patient.setBalance(oldBalance);
+        Logger.warning("Appointment creation failed - patient balance could not be saved");
+        return false;
+    }
+    Appointment appointment = new Appointment(patient,doctor,date,time);
+    appointment.setBookingCost(bookingCost);
+    if(!AppointmentDAO.insertAppointment(appointment)){
+        patient.setBalance(oldBalance);
+        PatientDAO.updatePatient(patient);
+        Logger.warning("Appointment creation failed - database insert failed");
+        return false;
+    }
+    addBudget(bookingCost);
+    addAppointment(appointment);
+    return true;
 }
 private boolean validateCommonAppointmentConditions(Doctor doctor, Patient patient, LocalDate date, LocalTime time){
     int count = 0;
@@ -97,15 +127,21 @@ public boolean isHospitalFull(){
     return admittedPatients >= capacity;
 }
 public boolean addDoctor(Doctor doctor){
-        if(doctor == null){
-            Logger.warning("Doctor addition failed - doctor is null");
-            return false;}
-        if(findDoctorByNationalCode(doctor.getNationalCode()) == null){
-            doctors.add(doctor);
-            Logger.info("Doctor added successfully");
-                return true;}
-            Logger.warning("Doctor addition failed - doctor already exists");
-            return false;
+    if(doctor == null){
+        Logger.warning("Doctor addition failed - doctor is null");
+        return false;
+    }
+    if(findDoctorByNationalCode(doctor.getNationalCode()) != null){
+        Logger.warning("Doctor addition failed - doctor already exists");
+        return false;
+    }
+    if(!DoctorDAO.insertDoctor(doctor)){
+        Logger.warning("Doctor addition failed - database insert failed");
+        return false;
+    }
+    doctors.add(doctor);
+    Logger.info("Doctor added successfully");
+    return true;
 }
 private void removeDoctor(Doctor doctor){
     doctors.remove(doctor);
@@ -126,6 +162,10 @@ public boolean removeDoctorByNationalCode(String nationalCode){
         if(appointment.getDoctor().equals(doctor)){
             Logger.warning("Doctor removal failed - doctor has appointment history");
             return false;}}
+    if(!DoctorDAO.deleteDoctorByNationalCode(cleanedCode)){
+    Logger.warning("Doctor removal failed - database deletion failed");
+    return false;
+    }
     removeDoctor(doctor);
     Logger.info("Doctor removed successfully");
     return true;
@@ -204,16 +244,38 @@ public boolean updateDoctorVisitPrice(String nationalCode, double visitPrice){
     Logger.info("Doctor visit price updated successfully");
         return true;
 }
+public boolean saveDoctorChanges(Doctor doctor){
+    if(doctor == null){
+        Logger.warning("Doctor update failed - doctor is null");
+        return false;
+    }
+    if(!doctors.contains(doctor)){
+        Logger.warning("Doctor update failed - doctor does not belong to hospital");
+        return false;
+    }
+    if(!DoctorDAO.updateDoctor(doctor)){
+        Logger.warning("Doctor update failed - database update failed");
+        return false;
+    }
+    Logger.info("Doctor changes saved successfully");
+    return true;
+}
 public boolean addPatient(Patient patient){
-        if(patient == null){
-            Logger.warning("Patient addition failed - patient is null");
-            return false;}
-        if(findPatientByNationalCode(patient.getNationalCode()) == null){
-            patients.add(patient);
-            Logger.info("Patient added successfully");
-                return true;}
-                Logger.warning("Patient addition failed - patient already exists");
-            return false;
+    if(patient == null){
+        Logger.warning("Patient addition failed - patient is null");
+        return false;
+    }
+    if(findPatientByNationalCode(patient.getNationalCode()) != null){
+        Logger.warning("Patient addition failed - patient already exists");
+        return false;
+    }
+    if(!PatientDAO.insertPatient(patient)){
+        Logger.warning("Patient addition failed - database insert failed");
+        return false;
+    }
+    patients.add(patient);
+    Logger.info("Patient added successfully");
+    return true;
 }
 private void removePatient(Patient patient){
     patients.remove(patient);
@@ -234,6 +296,10 @@ public boolean removePatientByNationalCode(String nationalCode){
         if(appointment.getPatient().equals(patient)){
             Logger.warning("Patient removal failed - patient has appointment history");
             return false;}}
+    if(!PatientDAO.deletePatientByNationalCode(cleanedCode)){
+    Logger.warning("Patient removal failed - database deletion failed");
+    return false;
+    }
     removePatient(patient);
     Logger.info("Patient removed successfully");
     return true;
@@ -301,6 +367,22 @@ public boolean updatePatientLastName(String nationalCode, String lastName){
     Logger.info("Patient last name updated successfully");
         return true;
 }
+public boolean savePatientChanges(Patient patient){
+    if(patient == null){
+        Logger.warning("Patient update failed - patient is null");
+        return false;
+    }
+    if(!patients.contains(patient)){
+        Logger.warning("Patient update failed - patient does not belong to hospital");
+        return false;
+    }
+    if(!PatientDAO.updatePatient(patient)){
+        Logger.warning("Patient update failed - database update failed");
+        return false;
+    }
+    Logger.info("Patient changes saved successfully");
+    return true;
+}
 public boolean addDepartment(Department department){
     if(department == null){
         Logger.warning("Department addition failed - department is null");
@@ -312,6 +394,10 @@ public boolean addDepartment(Department department){
     if(findDepartmentByName(department.getName()) != null){
         Logger.warning("Department addition failed - department already exists");
         return false;
+    }
+    if(!DepartmentDAO.insertDepartment(department)){
+    Logger.warning("Department addition failed - database insert failed");
+    return false;
     }
     departments.add(department);
     Logger.info("Department added successfully");
@@ -341,6 +427,10 @@ public boolean removeDepartmentByName(String name){
     if(!department.getDoctors().isEmpty() || !department.getPatients().isEmpty()){
         Logger.warning("Department removal failed - department is not empty");
         return false;
+    }
+    if(!DepartmentDAO.deleteDepartmentByName(cleanedName)){
+    Logger.warning("Department removal failed - database deletion failed");
+    return false;
     }
         removeDepartment(department);
         Logger.info("Department removed successfully");
@@ -372,9 +462,11 @@ public boolean scheduleAppointment(String doctorNationalCode, String patientNati
         if(patient.getBalance()<baseAppointmentCost){
             Logger.warning("Scheduling appointment failed - patient's balance is not enough");
             return false;}
-        createAppointmentAfterValidation(doctor,patient,date,time,baseAppointmentCost);
+        boolean created = createAppointmentAfterValidation(doctor,patient,date,time,baseAppointmentCost);
+        if(!created)
+            return false;
         Logger.info("Scheduled appointment successfully");
-        return true;
+            return true;
 }
 public boolean emergencyAppointment(String doctorNationalCode, String patientNationalCode, LocalDate date, LocalTime time){
     Patient patient = findPatientByNationalCode(patientNationalCode);
@@ -393,9 +485,11 @@ public boolean emergencyAppointment(String doctorNationalCode, String patientNat
             if(!shifted)
                 return false;
             break;}}
-        createAppointmentAfterValidation(doctor,patient,date,time,baseAppointmentCost+emergencyCost);
-        Logger.info("Emergency appointment scheduled successfully");
-        Logger.info("fee added to hospital budget successfully");
+    boolean created = createAppointmentAfterValidation(doctor,patient,date,time,baseAppointmentCost + emergencyCost);
+    if(!created)
+        return false;
+    Logger.info("Emergency appointment scheduled successfully");
+    Logger.info("fee added to hospital budget successfully");
         return true;
 }
 private boolean patientHasAppointmentAt(Patient patient, LocalDate date, LocalTime time){
@@ -420,8 +514,13 @@ private boolean shiftAppointment(Doctor doctor, LocalDate date, LocalTime time){
             boolean shifted = shiftAppointment(doctor, date, nextTime);
             if(!shifted){
                 return false;}
+            int appointmentId = AppointmentDAO.findAppointmentId(appointment);
+            if(appointmentId <= 0 || !AppointmentDAO.updateAppointmentTime(appointmentId,nextTime)){
+            Logger.warning("Shifting appointment failed - database update failed");
+                return false;
+            }
             appointment.setTime(nextTime);
-        Logger.info("Appointment rescheduled due to emergency");
+            Logger.info("Appointment rescheduled due to emergency");
         }
     return true;
 }   
@@ -452,9 +551,18 @@ public boolean completeAppointment(Appointment appointment){
         Logger.warning("Appointment completion failed - appointment is already cancelled");
         return false;
     }
+    int appointmentId = AppointmentDAO.findAppointmentId(appointment);
+    if(appointmentId <= 0 || !AppointmentDAO.completeAppointment(appointmentId)){
+    Logger.warning("Appointment completion failed - database update failed");
+        return false;
+    }
     appointment.setCompleted(true);
     Logger.info("Appointment completed successfully");
         return true;
+}
+private void subtractBudget(double amount){
+    budget -= amount;
+    saveHospitalState();
 }
 public boolean cancelAppointment(Appointment appointment){
     if(appointment == null){
@@ -472,9 +580,26 @@ public boolean cancelAppointment(Appointment appointment){
     if(appointment.getDate().isBefore(LocalDate.now()) || appointment.getDate().equals(LocalDate.now()) && appointment.getTime().isBefore(LocalTime.now())){
         Logger.warning("Appointment cancellation failed - appointment date or time is expired");
         return false;}
+    int appointmentId = AppointmentDAO.findAppointmentId(appointment);
+    if(appointmentId <= 0){
+        Logger.warning("Appointment cancellation failed - database appointment not found");
+    return false;
+    }
+    double oldBalance = appointment.getPatient().getBalance();
+    appointment.getPatient().setBalance(oldBalance + appointment.getBookingCost());
+    if(!PatientDAO.updatePatient(appointment.getPatient())){
+        appointment.getPatient().setBalance(oldBalance);
+    Logger.warning("Appointment cancellation failed - patient balance could not be saved");
+    return false;
+}
+if(!AppointmentDAO.cancelAppointment(appointmentId)){
+    appointment.getPatient().setBalance(oldBalance);
+    PatientDAO.updatePatient(appointment.getPatient());
+    Logger.warning("Appointment cancellation failed - database update failed");
+    return false;
+}
     appointment.setCancelled(true);
-    appointment.getPatient().setBalance(appointment.getPatient().getBalance()+appointment.getBookingCost());
-    budget -= appointment.getBookingCost();
+    subtractBudget(appointment.getBookingCost());
     Logger.info("Appointment cancelled successfully");
     return true;
 }
@@ -499,6 +624,11 @@ public boolean createBill(Appointment appointment){
             Logger.warning("Bill creation failed - bill already exists");
             return false;}
     Bill bill = new Bill(appointment);
+    if(!BillDAO.insertBill(bill)){
+    Logger.warning(
+            "Bill creation failed - database insert failed");
+    return false;
+    }
         addBill(bill);
         Logger.info("Bill created successfully - amount: " + bill.getAmount());
         return true;
@@ -525,11 +655,25 @@ public boolean payBill(Appointment appointment){
     if(appointment.getPatient().getBalance()<bill.getAmount()){
         Logger.warning("Bill payment failed - patient's balance is not enough");
         return false;}
-    appointment.getPatient().setBalance(appointment.getPatient().getBalance()-bill.getAmount());
+    Patient patient = appointment.getPatient();
+    double oldBalance = patient.getBalance();
+    patient.setBalance(oldBalance - bill.getAmount());
+    if(!PatientDAO.updatePatient(patient)){
+    patient.setBalance(oldBalance);
+    Logger.warning("Bill payment failed - patient balance database update failed");
+    return false;
+    }
+    int appointmentId = AppointmentDAO.findAppointmentId(appointment);
+    if(appointmentId <= 0 || !BillDAO.markBillAsPaid(appointmentId)){
+    patient.setBalance(oldBalance);
+    PatientDAO.updatePatient(patient);
+    Logger.warning("Bill payment failed - bill database update failed");
+    return false;
+    }
     addBudget(bill.getAmount());
     bill.setPaid(true);
     Logger.info("Bill paid successfully - amount: " + bill.getAmount());
-        return true;
+    return true;
 }
 public ArrayList<Doctor> getDoctors() {
     return new ArrayList<>(doctors);
@@ -551,6 +695,7 @@ public double getBudget(){
 }
 private void addBudget(double amount){
     budget +=amount;
+    saveHospitalState();
 }
 public boolean checkDepartmentReward(Department department){
     if(department == null){
@@ -587,10 +732,15 @@ public boolean dischargePatient(String patientNationalCode){
             return false;
         }
     }
+    if(!DepartmentDAO.removePatientFromDepartment(department.getName(),cleanedCode)){
+    Logger.warning("Patient discharge failed - database update failed");
+    return false;
+    }
         boolean removed = department.removePatientByNationalCode(cleanedCode);
     if(!removed)
         return false;
     checkDepartmentReward(department);
+    DepartmentDAO.updateDepartment(department);
     Logger.info("Patient discharged successfully");
         return true;
 }
@@ -604,11 +754,17 @@ public boolean removeDoctorFromDepartment(String doctorNationalCode){
         Logger.warning("Doctor removal from department failed - doctor is not assigned to a department");
         return false;
     }
+    if(!DepartmentDAO.removeDoctorFromDepartment(
+        department.getName(),
+        doctorNationalCode)){
+    Logger.warning("Doctor removal from department failed - database update failed");
+    return false;
+    }
     boolean removed = department.removeDoctorByNationalCode(doctorNationalCode);
     if(!removed)
         return false;
     Logger.info("Doctor removed from department successfully");
-    return true;
+        return true;
 }
 public Patient findPatientByNationalCode(String nationalCode){
     if(isInvalidText(nationalCode)){
@@ -644,7 +800,15 @@ public boolean assignDoctorToDepartment(String nationalCode , String name){
     if(findDepartmentByDoctor(nationalCode) != null){
         Logger.warning("Doctor assignment failed - doctor is already assigned to a department");
         return false;}
-    return department.addDoctor(doctor);
+    boolean added = department.addDoctor(doctor);
+    if(!added)
+        return false;
+    if(!DepartmentDAO.assignDoctorToDepartment(department.getName(),doctor.getNationalCode())){
+    department.removeDoctorByNationalCode(doctor.getNationalCode());
+    Logger.warning("Doctor assignment failed - database insert failed");
+    return false;
+    }
+    return true;
 }
 public boolean assignPatientToDepartment(String nationalCode , String name){
     Patient patient = findPatientByNationalCode(nationalCode);
@@ -661,7 +825,16 @@ public boolean assignPatientToDepartment(String nationalCode , String name){
     if(isHospitalFull() && !patient.isEmergency()){
         Logger.warning("Patient assignment failed - Hospital capacity reached");
         return false;}
-    return department.addPatient(patient);
+    boolean added = department.addPatient(patient);
+    if(!added)
+        return false;
+    if(!DepartmentDAO.assignPatientToDepartment(department.getName(),patient.getNationalCode())){
+    department.removePatientByNationalCode(patient.getNationalCode());
+    Logger.warning("Patient assignment failed - database insert failed");
+    return false;
+    }
+    DepartmentDAO.updateDepartment(department);
+    return true;
 }
 public Department findDepartmentByPatient(String patientNationalCode){
     if(isInvalidText(patientNationalCode))
@@ -719,6 +892,29 @@ public String showHospitalInfo(){
             + "\nAppointments: " + appointments.size()
             + "\nBills: " + bills.size()
             + "\nBudget: " + "[" + budget + "]";
+}
+public static Hospital restoreFromDatabase(
+        double budget, int capacity, double emergencyCost,
+        ArrayList<Patient> patients,
+        ArrayList<Doctor> doctors,
+        ArrayList<Department> departments,
+        ArrayList<Appointment> appointments,
+        ArrayList<Bill> bills){
+    Hospital hospital = new Hospital(budget,capacity,emergencyCost);
+    if(patients != null)
+        hospital.patients.addAll(patients);
+    if(doctors != null)
+        hospital.doctors.addAll(doctors);
+    if(departments != null)
+        hospital.departments.addAll(departments);
+    if(appointments != null)
+        hospital.appointments.addAll(appointments);
+    if(bills != null)
+        hospital.bills.addAll(bills);
+    return hospital;
+}
+private void saveHospitalState(){
+    HospitalStateDAO.saveState(budget,capacity,emergencyCost);
 }
 }
 

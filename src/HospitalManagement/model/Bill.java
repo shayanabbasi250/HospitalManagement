@@ -35,6 +35,14 @@ public boolean isPaid(){
 void setPaid(boolean paid){
     this.paid = paid;
 }
+public static Bill restoreFromDatabase(Appointment appointment,double amount,boolean paid){
+    Bill bill = new Bill(appointment);
+    if(amount <= 0)
+        throw new IllegalArgumentException("Bill amount must be positive");
+    bill.amount = amount;
+    bill.paid = paid;
+    return bill;
+}
 public String showInfo(){
     return "Bill Information\n" + "Patient: " + patient.getFirstName() + " " + patient.getLastName() + "\nDoctor: " + doctor.getFirstName() + " " + doctor.getLastName() + "\nAppointment Date: " + appointment.getDate() + "\nAppointment Time: " +appointment.getTime() + "\nAmount: " + amount + "\nPaid: " + paid;
 }

@@ -63,6 +63,15 @@ void setBookingCost(double bookingCost){
         throw new IllegalArgumentException("Booking cost cannot be negative");
     this.bookingCost = bookingCost;
 }
+public static Appointment restoreFromDatabase(Patient patient,Doctor doctor,
+        LocalDate date,LocalTime time,boolean completed,
+        boolean cancelled,double bookingCost){
+    Appointment appointment = new Appointment(patient,doctor,date,time);
+    appointment.completed = completed;
+    appointment.cancelled = cancelled;
+    appointment.bookingCost = bookingCost;
+    return appointment;
+}
 @Override
 public String toString(){
     return patient.getFirstName() + " " + patient.getLastName()
