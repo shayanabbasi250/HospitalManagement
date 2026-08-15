@@ -15,6 +15,11 @@ public Patient(String firstName, String lastName, String nationalCode, int age, 
   balance = 0;
   medicalRecord = null;
 }
+public static Patient restoreFromDatabase(String firstName, String lastName, String nationalCode, int age, String phoneNumber, String fileNumber, boolean emergency, double balance){
+    Patient patient = new Patient(firstName,lastName,nationalCode,age,phoneNumber,fileNumber,emergency);
+    patient.setBalance(balance);
+    return patient;
+}
 public boolean isEmergency(){
     return emergency;
 }
@@ -55,7 +60,18 @@ public boolean addMedicalRecord(MedicalRecord record){
     return true;
 }
 @Override
+public String toString(){
+    return getFirstName() + " " + getLastName() + " - " + getNationalCode();
+}
+@Override
 public String showInfo(){
     return "Patient Information\n" + super.showInfo() + "\nFileNumber: " + fileNumber + "\nEmergency: " + emergency + "\nBalance: " + balance + "\nMedical record: " + (hasMedicalRecord() ? "Yes" : "No");
+}
+public void updatePersonalInfo(String firstName, String lastName, int age, String phoneNumber,boolean emergency){
+    setFirstName(firstName);
+    setLastName(lastName);
+    setAge(age);
+    setPhoneNumber(phoneNumber);
+    setEmergency(emergency);
 }
 }

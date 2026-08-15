@@ -118,6 +118,31 @@ public ArrayList<Doctor> getDoctors() {
 public ArrayList<Patient> getPatients() {
     return new ArrayList <> (patients);
 }
+public static Department restoreFromDatabase(String name,int capacity,boolean rewardAvailable){
+    Department department = new Department(name,capacity);
+    department.rewardAvailable = rewardAvailable;
+    return department;
+}
+public void restoreMembersFromDatabase(ArrayList<Doctor> restoredDoctors,ArrayList<Patient> restoredPatients){
+    doctors.clear();
+    patients.clear();
+    if(restoredDoctors != null){
+        doctors.addAll(restoredDoctors);
+    }
+    if(restoredPatients != null){
+        if(restoredPatients.size() > capacity)
+            throw new IllegalArgumentException("Restored patients exceed department capacity");
+        patients.addAll(restoredPatients);
+    }
+}
+public void updateDepartmentInfo(String name,int capacity){
+    setName(name);
+    if(capacity <= 0)
+        throw new IllegalArgumentException("capacity must be positive");
+    if(capacity < patients.size())
+        throw new IllegalArgumentException("capacity cannot be less than current patient count");
+    this.capacity = capacity;
+}
 public String showInfo(){
     return "Department Information\nName: " + name + "\nDoctors: " + doctors.size() + "\nPatients: " + patients.size() + "\nCapacity: " + capacity;
 }

@@ -71,6 +71,22 @@ void setShiftEnd(LocalTime shiftEnd){
       throw new IllegalArgumentException("Shift end must be after shift start");
     this.shiftEnd = shiftEnd;
 }
+public void updateDoctorInfo(String firstName,String lastName,int age,String phoneNumber,String specialization,double visitPrice
+                                ,int dailyAppointmentCapacity,LocalTime shiftStart,LocalTime shiftEnd){
+    setFirstName(firstName);
+    setLastName(lastName);
+    setAge(age);
+    setPhoneNumber(phoneNumber);
+    setSpecialization(specialization);
+    setVisitPrice(visitPrice);
+    setDailyAppointmentCapacity(dailyAppointmentCapacity);
+    setShiftStart(shiftStart);
+    setShiftEnd(shiftEnd);
+}
+@Override
+public String toString(){
+    return getFirstName() + " " + getLastName() + " - " + specialization;
+}
 @Override
 public String showInfo(){
     return "Doctor Information\n" + super.showInfo() + "\nSpecialization: " + specialization + "\nVisitPrice: " + visitPrice + "\nDaily appointment capacity: " + dailyAppointmentCapacity + "\nShift start time: " + shiftStart + "\nShift end time: " + shiftEnd;

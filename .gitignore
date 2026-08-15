@@ -1,0 +1,8 @@
+/build/
+/dist/
+/nbproject/private/
+hospital.db
+hospital_log.txt
+
+
+
